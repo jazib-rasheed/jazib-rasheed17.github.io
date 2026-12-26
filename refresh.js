@@ -29,6 +29,20 @@
    (i+1<records.length?records[i+1].oldValue===null:!card.open));
   if(removed)pauseFlow();
  }).observe(card,{attributes:true,attributeFilter:['open'],attributeOldValue:true});
+ // The illustration has no real warehouse, services or records. Explanations are conceptual.
+ const hubNotes=['Browse reports by analytical question and clearly marked scope.',
+  'Find reusable model definitions and their dependencies.',
+  'Review test definitions and data-health checks before relying on a report.',
+  'Navigate source categories and modeled analytical products.',
+  'Organize proposed changes, reviews and development documentation.',
+  'Describe AI-assistance roles, inputs and human review requirements.',
+  'Catalog repeatable workflows, their triggers and checks.'];
+ const hubButtons=[...document.querySelectorAll('[data-hub]')];
+ hubButtons.forEach(b=>b.addEventListener('click',()=>{
+  hubButtons.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+  by('hub-detail').textContent=hubNotes[Number(b.dataset.hub)];
+ }));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseFlow()});
  const side=[...document.querySelectorAll('.home-side a')],panels=[...document.querySelectorAll('.home-panel')];
  let pending=false;
  function scrollSpy(){pending=false;if(by('home-view').hidden)return;const line=innerHeight*.4;const active=panels.filter(p=>p.getBoundingClientRect().top<=line).at(-1);const visible=active||panels[0];by('home-view').dataset.homeTheme=active?active.id.replace('home-',''):'hero';side.forEach(a=>{if(a.hash==='#'+visible.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}

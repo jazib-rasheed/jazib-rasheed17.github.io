@@ -45,10 +45,10 @@
   graph.classList.toggle('life-animate',animate&&!motion.matches);track.classList.toggle('life-animate',animate&&!motion.matches);
   by('life-active-date').textContent=p.date;by('life-active-name').textContent=p.name;by('life-active-detail').textContent=p.detail;
   prev.disabled=index===0;next.disabled=index===points.length-1;
-  scrollHoriz(track,cards[index],animate);scrollHoriz(viewport,nodes[index],animate);
+  scrollHoriz(viewport,nodes[index],animate);
   syncStatus();
  }
- function pause(update=true){clearTimeout(timer);timer=0;playing=false;graph.classList.remove('life-animate');track.classList.remove('life-animate');for(const scroller of [track,viewport])if(typeof scroller.scrollTo==='function')scroller.scrollTo({left:scroller.scrollLeft,behavior:'auto'});if(update)syncStatus()}
+ function pause(update=true){clearTimeout(timer);timer=0;playing=false;graph.classList.remove('life-animate');track.classList.remove('life-animate');for(const scroller of [viewport])if(typeof scroller.scrollTo==='function')scroller.scrollTo({left:scroller.scrollLeft,behavior:'auto'});if(update)syncStatus()}
  function schedule(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{
   if(!visible()||!playing){pause();return}
   if(index>=points.length-1){pause();return}

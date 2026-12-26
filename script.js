@@ -180,7 +180,6 @@ function paint(canvas){
   g.shadowColor='#ffc783';g.shadowBlur=10;line(g,waveform,'#ffd49e',3.6);g.shadowBlur=0;
   // A restrained place caption, not a map or operational dashboard.
   g.font='600 34px system-ui, sans-serif';g.fillStyle='#f4f5f7';g.textAlign='left';g.fillText('NEW YORK CITY',32,62);
-  g.font='500 18px system-ui, sans-serif';g.fillStyle='#d7dde4';g.fillText('An illustrative urban soundscape',34,90);
   g.restore();return;
  }
  if(window.paintReportGallery&&window.paintReportGallery(ctx,kind))return;

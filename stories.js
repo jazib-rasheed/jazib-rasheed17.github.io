@@ -282,9 +282,42 @@
  const gallerySnapshot=shuttleSummary(allRows);
  const galleryCycleBlocks=services.flatMap(service=>[1,2,3,4].map(c=>[service,'Cycle '+c,sum(allRows.filter(r=>r[3]===service&&r[0]==='Cycle '+c),4)]));
  const galleryCyclePeak=galleryCycleBlocks.reduce((a,b)=>a[2]>=b[2]?a:b);
- let stopOverview=()=>{};
+ let stopOverview=()=>{},appliedShuttleScope=null;
+ const shuttleService=by('shuttle-route'),shuttleCycle=by('shuttle-cycle');
+ // Only two fictional enum selections are stored locally in the current browser tab.
+ // Path scoping isolates different previews; history state is a best-effort fallback
+ // for browsers that restrict sessionStorage (including some file:// contexts).
+ const shuttleStoreKey='jr-portfolio:shuttle:v1:'+location.pathname,shuttleHistoryKey='jrPortfolioShuttleV1';
+ const validService=v=>['all','A','B','C'].includes(v)?v:'all';
+ const validCycle=v=>['all','1','2','3','4'].includes(v)?v:'all';
+ function rememberShuttle(selected,cycle){
+  const state={selected,cycle};
+  try{sessionStorage.setItem(shuttleStoreKey,JSON.stringify(state));return}catch{}
+  try{
+   const previous=history.state;
+   if(previous===null||(typeof previous==='object'&&!Array.isArray(previous)))
+    history.replaceState({...previous,[shuttleHistoryKey]:state},'');
+  }catch{} // Native history/form restoration still works without either storage mechanism.
+ }
+ function restoreShuttle(){
+  let state=null;
+  try{state=JSON.parse(sessionStorage.getItem(shuttleStoreKey))}catch{}
+  if(!state||typeof state!=='object'){
+   try{state=history.state?.[shuttleHistoryKey]}catch{}
+  }
+  if(state&&typeof state==='object'){
+   shuttleService.value=validService(state.selected);
+   shuttleCycle.value=validCycle(state.cycle);
+  }
+ }
  function shuttle(){
-  const selected=by('shuttle-route').value,cycle=by('shuttle-cycle').value;
+  // The currently visible controls are authoritative. Native browser history
+  // may restore their properties without firing a change event.
+  const selected=validService(shuttleService.value),cycle=validCycle(shuttleCycle.value);
+  if(shuttleService.value!==selected)shuttleService.value=selected;
+  if(shuttleCycle.value!==cycle)shuttleCycle.value=cycle;
+  const scope=selected+'/'+cycle;
+  if(scope===appliedShuttleScope)return; // no chart rebuild or player change for unchanged state
   const rows=allRows.filter(r=>(selected==='all'||r[3]==='Service '+selected)&&(cycle==='all'||r[0]==='Cycle '+cycle));
   const a=shuttleSummary(rows),top=a.mix.reduce((p,q)=>p.value>=q.value?p:q);
   const metricRows=[
@@ -301,11 +334,27 @@
   stopOverview(true);const root=by('shuttle-overview'),kpis=el('div','shuttle-overview-kpis'),visual=el('div','shuttle-overview-chart');
   for(const [name,formula,result] of metricRows){const card=el('div');card.append(el('span','',name),el('strong','',result));kpis.append(card)}
   const head=el('div','shuttle-summary');head.append(el('h4','','Fictional weekday and hour demand'),el('p','','All measures use the same current selection. Simulation credits are invented units, not currency; relative hours are categories, not schedules.'));
-  root.replaceChildren(kpis,head,visual);stopOverview=shuttleVisual(visual,a.matrix,a.peak,false);document.dispatchEvent(new Event('reportfacts'));
+  root.replaceChildren(kpis,head,visual);stopOverview=shuttleVisual(visual,a.matrix,a.peak,false);
+  appliedShuttleScope=scope;rememberShuttle(selected,cycle);
+  document.dispatchEvent(new Event('reportfacts'));
  }
- by('shuttle-route').onchange=by('shuttle-cycle').onchange=shuttle;
- by('shuttle-reset').onclick=()=>{by('shuttle-route').value='all';by('shuttle-cycle').value='all';shuttle()};
- shuttle();
+ shuttleService.onchange=shuttleCycle.onchange=shuttle;
+ by('shuttle-reset').onclick=()=>{shuttleService.value='all';shuttleCycle.value='all';shuttle()};
+ restoreShuttle();shuttle();
+ // Back/forward may restore form values after pageshow/popstate dispatch.
+ // Check both immediately and on the next task/frame, including BFCache
+ // and a new document loaded from history or reload. The same canonical
+ // calculation updates facts, story, overview, methodology, data and CSV.
+ let shuttleRestoreTimer=0,shuttleRestoreFrame=0;
+ function reconcileShuttle(){
+  shuttle();
+  clearTimeout(shuttleRestoreTimer);shuttleRestoreTimer=setTimeout(shuttle,0);
+  cancelAnimationFrame(shuttleRestoreFrame);shuttleRestoreFrame=requestAnimationFrame(shuttle);
+ }
+ window.addEventListener('pageshow',reconcileShuttle);
+ window.addEventListener('popstate',reconcileShuttle);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)reconcileShuttle()});
+ document.addEventListener('portfolio-view-change',e=>{if(e.detail.report==='shuttle')reconcileShuttle()});
  // Other studies follow current reportFacts; the two shuttle snapshots always show the full invented scope.
  window.paintReportGallery=(ctx,key)=>{
   const f=window.reportFacts[key==='shuttle-cycles'?'shuttle':key];if(!f||!['mosaic','queue','palette-study','shuttle','shuttle-cycles'].includes(key))return false;

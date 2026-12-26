@@ -50,7 +50,7 @@
   for(const a of links){if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
   for(const a of reportLinks){const linked=document.getElementById(a.hash.slice(1));if(view==='reports'&&reportOf(linked)===report){a.setAttribute('aria-current','page');const archive=a.closest('details');if(archive)archive.open=true}else a.removeAttribute('aria-current')}
   skip.href='#'+view;
-  const top=document.querySelector('footer a[href^="#"]');if(top){top.href='#'+view;top.textContent='Back to top'}
+  const top=document.querySelector('footer [data-back-top]');if(top){top.href='#'+view;top.textContent='Back to top'}
   // Pauses playback synchronously when changing views/reports; observers handle in-view motion.
   document.dispatchEvent(new CustomEvent('portfolio-view-change',{detail:{view,report,previous}}));
   const page=pageFor(view);showAncestors(target);
@@ -69,7 +69,7 @@
   e.preventDefault();
   const isSkip=a===skip;
   if(isSkip){const page=pageFor(currentView);closeMenu();move(heading(page,page),true);return}
-  if(a.closest('footer')){closeMenu();move(heading(pageFor(currentView),pageFor(currentView)),true);return}
+  if(a.matches('footer [data-back-top]')){closeMenu();move(heading(pageFor(currentView),pageFor(currentView)),true);return}
   if(location.hash!==hash)location.hash=hash;
   route({force:true,focus:true});
  });
