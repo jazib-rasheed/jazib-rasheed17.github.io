@@ -222,12 +222,12 @@ function makeReport(r,index){
  $('#reportList').append(box)
 }
 reports.forEach(makeReport);
-const modal=$('#viewer'),stage=$('#stage');let activeMedia=null;
+const modal=$('#viewer'),stage=$('#stage');let activeMedia=null,mediaOpener=null;
 function stopMedia(){if(activeMedia)activeMedia()}
 function study(item){const cv=make('canvas');cv.dataset.study=item.study;cv.setAttribute('role','img');cv.setAttribute('aria-label',item.alt);resize.observe(cv);return cv}
 function image(src,alt,width,height){const img=make('img');if(width&&height){img.width=width;img.height=height}img.src=src;img.alt=alt;img.loading='lazy';return img}
-function openItem(item){
- run(false);$('#mediaTitle').textContent=item.title;$('#mCaption').textContent=item.label+' · '+item.alt;stage.replaceChildren();
+function openItem(item,opener){
+ mediaOpener=opener||document.activeElement;run(false);$('#mediaTitle').textContent=item.title;$('#mCaption').textContent=item.label+' · '+item.alt+(item.note?' '+item.note:'');stage.replaceChildren();
  if(item.study)stage.append(study(item));
  else if(item.type==='video'){
  const v=make('video');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=item.src;v.setAttribute('aria-label',item.alt);if(item.poster)v.poster=item.poster;
@@ -238,17 +238,42 @@ function openItem(item){
  const update=flag=>{moving=flag;holder.replaceChildren(flag?image(item.src,item.alt,item.width,item.height):item.poster?image(item.poster,item.alt,item.posterWidth||item.width,item.posterHeight||item.height):make('p','',item.alt));toggle.textContent=flag?'Stop animation':'Play animation'};
  update(false);toggle.onclick=()=>update(!moving);activeMedia=()=>update(false)
  }else stage.append(image(item.src,item.alt,item.width,item.height));
- modal.showModal()
+ modal.showModal();$('#close').focus()
 }
+// Native dialog cancel plus explicit Escape support for embedded previews.
+modal.addEventListener('cancel',e=>{e.preventDefault();if(modal.open)modal.close()});
+modal.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.open){e.preventDefault();e.stopPropagation();modal.close()}});
 $('#close').onclick=()=>modal.close();
 document.addEventListener('portfolio-view-change',()=>{if(modal.open)modal.close()});
-modal.onclose=()=>{stopMedia();activeMedia=null;stage.querySelectorAll('canvas').forEach(el=>resize.unobserve(el));stage.replaceChildren()};
+modal.onclose=()=>{stopMedia();activeMedia=null;stage.querySelectorAll('canvas').forEach(el=>resize.unobserve(el));stage.replaceChildren();const opener=mediaOpener;mediaOpener=null;if(opener?.isConnected&&!opener.closest('[hidden]'))opener.focus()};
 document.addEventListener('reportfacts',()=>document.querySelectorAll('#media canvas,#media-studies canvas,#stage canvas').forEach(paint));
+let studyHeadingAdded=false;
 gallery.forEach(item=>{
- const tile=make('button','tile'),preview=make('span','thumb');
+ if(item.mockStudy&&!studyHeadingAdded){
+  const heading=make('section','gallery-study-intro');heading.setAttribute('aria-labelledby','mock-studies-heading');
+  const title=make('h3','','Illustrative chart studies');title.id='mock-studies-heading';
+  heading.append(title,make('p','','Five original charts drawn from entirely invented values. Select a static image to see its chart and accessible description.'));
+  $('#media').append(heading);studyHeadingAdded=true;
+ }
+ const tile=make('button','tile'+(item.mockStudy?' mock-study':'')),preview=make('span','thumb');tile.type='button';tile.setAttribute('aria-haspopup','dialog');
  const type=item.type==='video'?'Video':item.type==='animated'?'Animation':'Image';
  if(item.study)preview.append(study(item));
  else if(item.type==='animated'||item.type==='video'){if(item.poster)preview.append(image(item.poster,'',item.posterWidth||item.width,item.posterHeight||item.height));preview.append(make('span','button','View '+type.toLowerCase()))}
  else preview.append(image(item.src,item.alt,item.width,item.height));
- tile.append(preview,make('strong','',item.title),make('span','label',item.label));tile.onclick=()=>openItem(item);$('#media').append(tile)
+ tile.append(preview,make('strong','',item.title),make('span','label',item.label));tile.onclick=()=>openItem(item,tile);$('#media').append(tile)
 });
+
+// Email is always available as a native mailto link and a selectable address.
+const emailInput=$('#contact-email'),emailCopy=$('#copy-contact-email'),emailStatus=$('#copy-email-status');
+if(emailInput&&emailCopy&&emailStatus){
+ emailCopy.addEventListener('click',async()=>{
+  const address=emailInput.value;
+  try{
+   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(address);emailStatus.textContent='Email address copied.';return}
+  }catch{} // Permission or embedded context may block the clipboard.
+  emailInput.focus();emailInput.select();emailInput.setSelectionRange(0,address.length);
+  let copied=false;try{copied=typeof document.execCommand==='function'&&document.execCommand('copy')}catch{}
+  if(copied){emailStatus.textContent='Email address copied.';emailCopy.focus()}
+  else emailStatus.textContent='Address selected. Copy with Ctrl+C / Command+C or your device’s Copy menu.';
+ });
+}

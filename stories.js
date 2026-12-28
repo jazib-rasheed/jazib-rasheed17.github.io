@@ -63,26 +63,26 @@
    const a=f.summary,peak=a.peak,top=a.mix.reduce((p,q)=>p.value>=q.value?p:q);
    const markMax=points=>points.map(p=>({...p,accent:p.value===Math.max(...points.map(x=>x.value))}));
    return [
-    scene('Boardings over time','Total fictional boardings',a.boardings,'Compare the selected ordinal cycles. Their totals sum to the displayed boarding count; no dates or actual service schedule are represented.',markMax(a.cycles),'boardings',null,{metricUnit:'boarding',chart:'blocks'}),
-    scene('Weekday and hour demand','Peak weekday/hour boardings',peak[2],peak[0]+' · '+peak[1]+' is the largest selected cell. Relative hour slots are invented categories, not clock times. The exact matrix is below the 3D bars.',[],'boardings',null,{three:a.matrix,highlight:peak,metricUnit:'boarding'}),
-    scene('Service mix','Largest service share (%)',top.value,top.label+' has the largest share of the selected boardings. Shares use the current service and cycle filters, so one selected service has 100%.',markMax(a.mix),'%',100,{metricUnit:'percent',chart:'donut'}),
-    scene('Seats filled','Weighted seat fill (%)',a.fill,fmt(a.boardings)+' boardings divided by '+fmt(a.seats)+' offered seat slots. Service fill rates use each service’s own summed seats. An unused slot is not a person.',a.fillByService,'%',100,{metricUnit:'percent',chart:'stack',parts:[pt('Filled seats',a.boardings),pt('Unused seats',a.seats-a.boardings)]}),
-    scene('Cost per boarding','Simulation credits per boarding',a.costPerBoarding,fmt(a.cost)+' invented simulation credits divided by '+fmt(a.boardings)+' boardings. Credits are unitless fictional comparison tokens, not currency or real costs.',a.costByService,'credits/boarding',null,{metricUnit:'credits per boarding',chart:'lollipop'}),
-    scene('On-time arrivals','Weighted on-time arrivals (%)',a.onTimeRate,fmt(a.onTime)+' of '+fmt(a.arrivals)+' invented arrival events are marked on time. Rates divide summed on-time events by summed arrivals, not an average of cell percentages. '+n.limits,a.onTimeByService,'%',100,{metricUnit:'percent',chart:'stack',parts:[pt('On time',a.onTime),pt('Not on time',a.arrivals-a.onTime)]})
+    scene('Boardings per month','Total fictional boardings',a.boardings,'Monthly boardings add up to the selected total.',markMax(a.cycles),'boardings',null,{metricUnit:'boarding',chart:'area'}),
+    scene('Weekday and hour demand','Peak weekday/hour boardings',peak[2],peak[0]+' · '+peak[1]+' has the highest count. See the exact relative-hour matrix below.',[],'boardings',null,{three:a.matrix,highlight:peak,metricUnit:'boarding'}),
+    scene('Service mix','Largest service share (%)',top.value,a.mix.length===1?'Only '+top.label+' is selected, so its share is 100%.':top.label+' has the largest share of boardings in the current selection.',markMax(a.mix),'%',100,{metricUnit:'percent',chart:'donut'}),
+    scene('Seats filled','Weighted seat fill (%)',a.fill,fmt(a.boardings)+' boardings ÷ '+fmt(a.seats)+' offered seat slots. Rates use summed seats.',a.fillByService,'%',100,{metricUnit:'percent',chart:'battery',parts:[pt('Filled seats',a.boardings),pt('Unused seats',a.seats-a.boardings)]}),
+    scene('Cost per boarding','Simulation credits per boarding',a.costPerBoarding,fmt(a.cost)+' simulation credits ÷ '+fmt(a.boardings)+' boardings.',a.costByService,'credits/boarding',null,{metricUnit:'credits per boarding',chart:'lollipop'}),
+    scene('On-time arrivals','Weighted on-time arrivals (%)',a.onTimeRate,fmt(a.onTime)+' of '+fmt(a.arrivals)+' selected arrivals are marked on time. Rates use summed counts.',a.onTimeByService,'%',100,{metricUnit:'percent',chart:'clock',parts:[pt('On time',a.onTime),pt('Not on time',a.arrivals-a.onTime)]})
    ];
   }
   if(key==='store'){
    const a=f.summary,top=a.byGroup[0],share=100*top.value/a.net;
    return [
     scene('What stayed after returns?','Net sales',a.net,'All selected gross credits less refunds. The cycles add to the net total.',a.byCycle,'credits',null,{metricUnit:'credits',chart:'blocks'}),
-    scene('Which groups drive sales?','Largest group share (%)',share,top.label+' contributes '+fmt(top.value)+' of '+fmt(a.net)+' net credits. The ranked comparison adds groups cumulatively.',a.byGroup,'credits',null,{metricUnit:'percent',chart:'pareto'}),
-    scene('What was refunded?','Refund share (%)',100*a.refunds/a.gross,'Refund credits divide by gross credits, not net sales. Compare the retained and refunded amounts.',[pt('Retained',a.net),pt('Refunded',a.refunds)],'credits',null,{metricUnit:'percent',chart:'donut'})
+    scene('Which groups drive sales?','Largest group share (%)',share,top.label+' contributes '+fmt(top.value)+' of '+fmt(a.net)+' net credits. The percentages add up as you go down.',a.byGroup,'credits',null,{metricUnit:'percent',chart:'pareto'}),
+    scene('What was refunded?','Refund share (%)',100*a.refunds/a.gross,'Refund share is refunded credits divided by gross credits, not net sales. Compare the retained and refunded amounts.',[pt('Retained',a.net),pt('Refunded',a.refunds)],'credits',null,{metricUnit:'percent',chart:'donut'})
    ];
   }
   if(key==='district'){
    const a=f.summary,max=a.byZone.reduce((p,q)=>p.value>=q.value?p:q);
    return [
-    scene('Where are requests concentrated?','Total fictional requests',a.requests,max.label+' has the largest selected total ('+fmt(max.value)+'). Each numbered zone represents only an invented area; darker fill shows more requests in the current selection.',a.byZone,'requests',null,{metricUnit:'request',chart:'map'}),
+    scene('Where are requests concentrated?','Total fictional requests',a.requests,max.label+' has the largest selected total ('+fmt(max.value)+').',a.byZone,'requests',null,{metricUnit:'request',chart:'map'}),
     scene('How many were fulfilled?','Weighted fulfillment rate (%)',a.rate,fmt(a.fulfilled)+' of '+fmt(a.requests)+' fictional requests were fulfilled.',[pt('Fulfilled',a.fulfilled),pt('Unfulfilled',a.unmet)],'requests',null,{metricUnit:'percent',chart:'donut'}),
     scene('Where is follow-up needed?','Unfulfilled requests',a.unmet,'Compare remaining requests by zone to see where follow-up could be useful in this fictional exercise. Counts do not identify causes.',a.byUnmet,'requests',null,{metricUnit:'request',chart:'lollipop'})
    ];
@@ -106,6 +106,41 @@
   }
  }
 
+ // The same percentage-labelled ring powers donut and on-time scenes.
+ // All labels are derived from selected parts, not hard-coded or inferred.
+ function annotatedRing(parts,colors,clock=false){
+  const outer=el('div',(clock?'arrival-clock':'chart-donut')+' annotated-ring');outer.setAttribute('aria-hidden','true');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','ring-diagram');svg.setAttribute('viewBox','0 0 280 180');svg.setAttribute('focusable','false');svg.setAttribute('aria-hidden','true');
+  const add=(tag,attrs,txt)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt!==undefined)n.textContent=txt;svg.append(n);return n};
+  const cx=140,cy=90,r=55,thick=clock?23:27,C=2*Math.PI*r,total=parts.reduce((a,p)=>a+p.value,0);
+  let cursor=0;const labels=[];
+  add('circle',{cx,cy,r,fill:'none',stroke:'#dce5ed','stroke-width':thick});
+  parts.forEach((p,i)=>{
+   const share=total?100*p.value/total:0,color=colors[i%colors.length],angle=(cursor+share/2)*Math.PI/50;
+   if(share>0)add('circle',{cx,cy,r,fill:'none',stroke:color,'stroke-width':thick,'stroke-dasharray':(C*share/100)+' '+(C*(100-share)/100),'stroke-dashoffset':-C*cursor/100,transform:'rotate(-90 140 90)',class:'ring-sector','data-share':share});
+   const side=Math.sin(angle)<-1e-8?-1:1;
+   labels.push({i,share,color,side,x:cx+(r+thick/2)*Math.sin(angle),y:cy-(r+thick/2)*Math.cos(angle),ey:cy-(r+thick/2+9)*Math.cos(angle)});
+   cursor+=share;
+  });
+  if(clock){
+   for(let i=0;i<12;i++){const a=i*Math.PI/6,x1=cx+(r+thick/2-3)*Math.sin(a),y1=cy-(r+thick/2-3)*Math.cos(a),x2=cx+(r+thick/2-9)*Math.sin(a),y2=cy-(r+thick/2-9)*Math.cos(a);add('line',{x1,y1,x2,y2,stroke:'#fff','stroke-width':1.4,'stroke-linecap':'round'})}
+   const on=total?100*parts[0].value/total:0;add('text',{x:cx,y:cy-1,'text-anchor':'middle',class:'ring-center-value'},fmt(on)+'%');add('text',{x:cx,y:cy+15,'text-anchor':'middle',class:'ring-center-caption'},'On time');
+  }
+  // Separate labels on each side while retaining segment-specific leader anchors.
+  for(const side of [-1,1]){
+   const list=labels.filter(l=>l.side===side).sort((a,b)=>a.ey-b.ey);
+   let prior=8;for(const l of list){l.ly=Math.max(20,l.ey,prior+21);prior=l.ly}
+   if(list.length&&list.at(-1).ly>160){list.at(-1).ly=160;for(let j=list.length-2;j>=0;j--)list[j].ly=Math.min(list[j].ly,list[j+1].ly-21)}
+   for(const l of list){
+    const elbow=cx+side*77,labelX=cx+side*84;
+    add('polyline',{points:l.x+','+l.y+' '+elbow+','+l.ly+' '+(cx+side*81)+','+l.ly,stroke:l.color,'stroke-width':1.6,fill:'none','stroke-linejoin':'round',class:'ring-leader'});
+    add('circle',{cx:l.x,cy:l.y,r:2.6,fill:l.color,stroke:'#fff','stroke-width':.8});
+    add('text',{x:labelX,y:l.ly+5,'text-anchor':side>0?'start':'end',class:'donut-percent ring-value','data-segment':l.i,'data-share':l.share},fmt(l.share)+'%');
+   }
+  }
+  outer.append(svg);return outer;
+ }
  function portfolioChart(container,s,animated){
   const points=s.points,unit=s.unit||'',type=s.chart,colors=['#2665b1','#d76b28','#74879d','#6c91bc','#a4511d','#b4c0cd'];
   const fmtValue=v=>fmt(v)+(unit==='%'?'%':unit?' '+unit:'');
@@ -117,19 +152,41 @@
    const blocks=el('div','chart-blocks');
    for(const [i,p] of points.entries()){const col=el('div','chart-column'),bar=el('i','column-block');bar.style.setProperty('--height',Math.max(3,100*p.value/max)+'%');bar.style.setProperty('--color',p.accent?colors[1]:colors[0]);bar.setAttribute('aria-hidden','true');const stage=el('div','column-stage');stage.append(bar);const value=el('strong','',fmt(p.value));value.setAttribute('aria-label',fmtValue(p.value));col.append(value,stage,el('span','',p.label));blocks.append(col)}
    chart.append(el('p','plot-unit',unit==='boardings'?'Boardings by cycle':unit==='credits'?'Net sales · fictional credits':'Values · '+unit),blocks);
+  }else if(type==='area'){
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 520 220');svg.setAttribute('class','area-chart');svg.setAttribute('aria-hidden','true');
+   const add=(tag,attrs,txt)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt)n.textContent=txt;svg.append(n);return n};
+   const x=i=>points.length===1?260:55+i*410/(points.length-1),y=p=>176-p.value/max*125;
+   const coords=points.map((p,i)=>[x(i),y(p)]);
+   add('line',{x1:35,y1:176,x2:485,y2:176,stroke:'#8096ab','stroke-width':1.5});
+   add('text',{x:30,y:180,'text-anchor':'end',fill:'#40566c','font-size':13},'0');
+   if(points.length>1){
+    add('polygon',{points:[[x(0),176],...coords,[x(points.length-1),176]].map(a=>a.join(',')).join(' '),fill:'#bcd6ed',class:'area-fill'});
+    add('polyline',{points:coords.map(a=>a.join(',')).join(' '),fill:'none',stroke:'#265e9c','stroke-width':4,'stroke-linejoin':'round'});
+   }else add('line',{x1:x(0),y1:176,x2:x(0),y2:y(points[0]),stroke:'#5d92be','stroke-width':3,'stroke-dasharray':'5 4'});
+   points.forEach((p,i)=>{const markerColor=p.accent?'#b85b20':'#265e9c';add('circle',{cx:x(i),cy:y(p),r:5,fill:markerColor,stroke:'#fff','stroke-width':2,'data-month':p.label});add('text',{x:x(i),y:y(p)-12,'text-anchor':'middle',fill:'#193957','font-size':17,'font-weight':750},fmt(p.value));add('text',{x:x(i),y:199,'text-anchor':'middle',fill:'#344e67','font-size':14},p.label);const li=item(p,i);li.querySelector('.chart-dot').style.background=markerColor;legend.append(li)});
+   chart.append(el('p','plot-unit','Boardings per fictional month · zero baseline'),svg,legend);
+  }else if(type==='battery'||type==='clock'){
+   const parts=s.parts,total=parts.reduce((a,p)=>a+p.value,0),pct=total?parts[0].value/total*100:0,second=type==='battery'?'#cbd4df':'#c45d21';
+   const visual=type==='battery'?el('div','seat-battery'):annotatedRing(parts,['#2665b1',second],true);
+   visual.setAttribute('aria-hidden','true');visual.style.setProperty('--pct',pct+'%');visual.style.setProperty('--rest',second);
+   if(type==='battery'){const fill=el('div','battery-fill');visual.append(fill,el('b','battery-number',fmt(pct)+'%'))}
+
+   for(const [i,p] of parts.entries()){const li=item(p,i);li.querySelector('.chart-dot').style.background=i?second:'#2665b1';li.querySelector('strong').textContent=fmt(p.value)+' · '+fmt(total?100*p.value/total:0)+'%';legend.append(li)}
+   chart.append(el('p','plot-unit',type==='battery'?'Share of offered seat slots':'Share of arrival events · not clock time'),visual,legend);
+   const service=el('ul','chart-legend service-values');for(const [i,p] of points.entries())service.append(item(p,i));chart.append(el('p','story-plot-note','Rates by selected service'),service);
   }else if(type==='donut'||type==='stack'){
    const parts=type==='stack'?s.parts:points,total=parts.reduce((a,p)=>a+p.value,0);let cursor=0;
-   const visual=el('div',type==='donut'?'chart-donut':'chart-stacked');visual.setAttribute('aria-hidden','true');
+   const visual=type==='donut'?annotatedRing(parts,colors):el('div','chart-stacked');visual.setAttribute('aria-hidden','true');
    const stops=[];
-   for(const [i,p] of parts.entries()){const share=total?100*p.value/total:0;stops.push(colors[i%colors.length]+' '+cursor+'% '+(cursor+share)+'%');cursor+=share;const li=item(p,i,unit==='%'?'':' · '+fmt(share)+'%');if(type==='stack'){li.querySelector('strong').textContent=fmt(p.value)+' · '+fmt(share)+'%'}legend.append(li)}
-   visual.style.background=(type==='donut'?'conic-gradient(':'linear-gradient(to right, ')+stops.join(',')+')';
+   for(const [i,p] of parts.entries()){const share=total?100*p.value/total:0;stops.push(colors[i%colors.length]+' '+cursor+'% '+(cursor+share)+'%');cursor+=share;const li=item(p,i,unit==='%'?'':' · '+fmt(share)+'%');if(type==='stack')li.querySelector('strong').textContent=fmt(p.value)+' · '+fmt(share)+'%';legend.append(li)}
+   if(type==='stack')visual.style.background='linear-gradient(to right, '+stops.join(',')+')';
    chart.append(visual,legend);
    if(type==='stack'){const service=el('ul','chart-legend service-values');for(const [i,p] of points.entries())service.append(item(p,i));chart.append(el('p','story-plot-note','Rates by selected service'),service)}
   }else if(type==='map'){
-   const map=el('div','chart-map');map.setAttribute('role','group');map.setAttribute('aria-label','Fictional six-zone schematic, not a real geographic map');for(let z=1;z<=6;z++){const p=points.find(p=>p.label==='Zone '+z),cell=el('div','map-cell'+(!p?' excluded':''));cell.style.setProperty('--strength',p?(.12+.36*p.value/max):.06);const value=el('span','',p?fmt(p.value):'Not selected');if(p)value.setAttribute('aria-label',fmtValue(p.value));cell.append(el('b','','Zone '+z),value);map.append(cell)}chart.append(el('p','plot-unit','Requests by fictional zone'),el('div','map-scale','Lighter blue: fewer · darker blue: more'),map,el('p','story-plot-note','Fictional district schematic · darker blue indicates more requests within the current selection. Unselected zones are not included. Use the Zone filter to compare.'));
+   window.portfolioCity.renderMap(chart,points);
   }else{
    const list=el('div','chart-ranked');let cumulative=0,total=points.reduce((a,p)=>a+p.value,0);
-   for(const p of points){const row=el('div','rank-row'),track=el('div','rank-track'),mark=el('i',type==='pareto'?'rank-bar':'rank-dot');mark.style.setProperty('--position',p.value/max*100+'%');track.setAttribute('aria-hidden','true');track.append(mark);cumulative+=p.value;row.append(el('span','',p.label),track,el('strong','',fmtValue(p.value)+(type==='pareto'?' · '+fmt(100*cumulative/total)+'% cumulative':'')));list.append(row)}
+   for(const p of points){const row=el('div','rank-row'),track=el('div','rank-track'),mark=el('i',type==='pareto'?'rank-bar':'rank-dot');mark.style.setProperty('--position',p.value/max*100+'%');track.setAttribute('aria-hidden','true');track.append(mark);cumulative+=p.value;row.append(el('span','',p.label),track,el('strong','',fmtValue(p.value)+(type==='pareto'?' · '+fmt(100*cumulative/total)+'% running total':'')));list.append(row)}
    chart.append(list);
   }
   if(type==='blocks'||type==='map'||type==='lollipop'||type==='pareto')chart.setAttribute('role','group');
@@ -195,8 +252,8 @@
   kpi.append(num,label);
   const buttons=el('div','story-player-controls'),prev=el('button','story-nav-btn','← Previous'),play=el('button','story-play','Play story'),next=el('button','story-nav-btn','Next →');
   [prev,play,next].forEach(b=>b.type='button');play.setAttribute('aria-pressed','false');buttons.append(prev,play,next);
-  const chips=el('div','story-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Story scenes');
-  body.append(eyebrow,heading,copy,kpi,viz,buttons,chips,status);details.append(summary,body);
+  const chips=el('div','story-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Story scenes (scroll horizontally if needed)');
+  body.append(eyebrow,heading,copy,kpi,buttons,chips,viz,status);details.append(summary,body);
   let scenes=[],idx=0,current=null,active=false,visible=false,autostarted=false,playing=false,complete=false,timer=0,stopVisual=()=>{},chipBtns=[];
   function syncStatus(){
    const s=scenes[idx];if(!s)return;
@@ -215,6 +272,7 @@
    num.textContent=fmt(s.value);label.textContent=s.label;num.classList.remove('figure-enter');if(animate&&!mq.matches){void num.offsetWidth;num.classList.add('figure-enter')}
    prev.disabled=idx===0;next.disabled=idx===scenes.length-1;
    chipBtns.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===idx));if(i===idx)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+   const currentChip=chipBtns[idx];if(currentChip&&chips.scrollWidth>chips.clientWidth){const left=currentChip.offsetLeft-chips.scrollLeft;if(left<0)chips.scrollLeft=currentChip.offsetLeft;else if(left+currentChip.offsetWidth>chips.clientWidth)chips.scrollLeft=currentChip.offsetLeft+currentChip.offsetWidth-chips.clientWidth}
    if(s.three)stopVisual=shuttleVisual(viz,s.three,s.highlight,animate);
    else if(s.chart)stopVisual=portfolioChart(viz,s,animate);
    else{const bars=el('div');viz.replaceChildren(bars);barChart(bars,s.points,s.unit,s.max,animate,s.compact);stopVisual=()=>bars.querySelectorAll('.grow').forEach(b=>b.classList.remove('grow'))}
@@ -246,14 +304,14 @@
   document.addEventListener('portfolio-view-change',()=>{if(!viewVisible()){visible=false;pause()}else maybeAuto()});
   return {element:details,active(flag){active=flag;if(!flag)pause();else maybeAuto()},update(f,n){
    if(current===f)return;current=f;const had=scenes.length;scenes=fromFacts(key,f,n);
-   if(!had){chipBtns=scenes.map((s,i)=>{const b=el('button','story-chip',String(i+1)+' · '+s.title);b.type='button';b.onclick=()=>choose(i);chips.append(b);return b})}
+   if(!had){chips.style.setProperty('--scene-count',scenes.length);chipBtns=scenes.map((s,i)=>{const full=String(i+1)+' · '+s.title,b=el('button','story-chip');b.type='button';b.setAttribute('aria-label',full);b.title=full;b.append(el('span','story-chip-number',String(i+1)),el('span','story-chip-title',' · '+s.title));b.onclick=()=>choose(i);chips.append(b);return b})}
    // A filter refresh replaces the entire current scene, preserving the scene index and playback state.
    idx=Math.min(idx,scenes.length-1);render(playing&&!mq.matches);if(playing)schedule();else{play.textContent=idx===scenes.length-1?'Replay story':'Play story';maybeAuto()}
   }};
  };
  // All rows below are independently invented by a deterministic toy model.
  // No dates, times of day, route geography, client data, currency or actual service schedule.
- // Grain: ordinal cycle × weekday category × relative hour slot × generic service.
+ // Grain: fictional month × weekday category × relative hour slot × generic service.
  const weekdays=['Mon','Tue','Wed','Thu','Fri'],hours=['Hour 1','Hour 2','Hour 3'],services=['Service A','Service B','Service C'];
  const allRows=[];
  for(let c=0;c<4;c++)for(let d=0;d<weekdays.length;d++)for(let h=0;h<hours.length;h++)for(let s=0;s<services.length;s++){
@@ -263,7 +321,7 @@
   const boardings=Math.min(seats,Math.max(1,Math.round(seats*fill)));
   const credits=arrivals*(7+3*s)+Math.floor(seats/4)+((c+d+h+s)%4);
   const onTime=arrivals-((c+d+h+s)%5===0?1:0)-((c+2*d+3*h+s)%11===0?1:0);
-  allRows.push(['Cycle '+(c+1),weekdays[d],hours[h],services[s],boardings,seats,credits,arrivals,onTime]);
+  allRows.push(['Month '+(c+1),weekdays[d],hours[h],services[s],boardings,seats,credits,arrivals,onTime]);
  }
  const ratio=(n,d)=>d?n/d:0;
  function shuttleSummary(rows){
@@ -280,7 +338,7 @@
   };
  }
  const gallerySnapshot=shuttleSummary(allRows);
- const galleryCycleBlocks=services.flatMap(service=>[1,2,3,4].map(c=>[service,'Cycle '+c,sum(allRows.filter(r=>r[3]===service&&r[0]==='Cycle '+c),4)]));
+ const galleryCycleBlocks=services.flatMap(service=>[1,2,3,4].map(c=>[service,'Cycle '+c,sum(allRows.filter(r=>r[3]===service&&r[0]==='Month '+c),4)]));
  const galleryCyclePeak=galleryCycleBlocks.reduce((a,b)=>a[2]>=b[2]?a:b);
  let stopOverview=()=>{},appliedShuttleScope=null;
  const shuttleService=by('shuttle-route'),shuttleCycle=by('shuttle-cycle');
@@ -318,7 +376,7 @@
   if(shuttleCycle.value!==cycle)shuttleCycle.value=cycle;
   const scope=selected+'/'+cycle;
   if(scope===appliedShuttleScope)return; // no chart rebuild or player change for unchanged state
-  const rows=allRows.filter(r=>(selected==='all'||r[3]==='Service '+selected)&&(cycle==='all'||r[0]==='Cycle '+cycle));
+  const rows=allRows.filter(r=>(selected==='all'||r[3]==='Service '+selected)&&(cycle==='all'||r[0]==='Month '+cycle));
   const a=shuttleSummary(rows),top=a.mix.reduce((p,q)=>p.value>=q.value?p:q);
   const metricRows=[
    ['Total boardings','Sum of boarding counts',fmt(a.boardings)+' boardings'],
@@ -328,8 +386,8 @@
    ['Cost per boarding','Sum simulation credits ÷ sum boardings',fmt(a.costPerBoarding)+' credits per boarding'],
    ['On-time arrivals','Sum on-time arrivals ÷ sum arrival events × 100',fmt(a.onTimeRate)+'%']
   ];
-  window.reportFacts.shuttle={selection:(selected==='all'?'All fictional services':'Fictional Service '+selected)+' · '+(cycle==='all'?'All four ordinal cycles':'Ordinal cycle '+cycle)+' · all weekday/hour categories',
-   source:rows.length+' generated synthetic aggregate rows',columns:['Ordinal cycle','Generic weekday','Relative hour','Fictional service','Boardings','Offered seat slots','Simulation credits (not currency)','Arrival events','On-time arrival events'],rows,summary:a,
+  window.reportFacts.shuttle={selection:(selected==='all'?'All fictional services':'Fictional Service '+selected)+' · '+(cycle==='all'?'All four fictional months':'Fictional month '+cycle)+' · all weekday/hour categories',
+   source:rows.length+' generated synthetic aggregate rows',columns:['Fictional month','Generic weekday','Relative hour','Fictional service','Boardings','Offered seat slots','Simulation credits (not currency)','Arrival events','On-time arrival events'],rows,summary:a,
    metrics:metricRows,steps:[['Generate fictional cells',allRows.length+' invented aggregate rows'],['Select scope',rows.length+' matching rows'],['Sum components',fmt(a.boardings)+' boardings · '+fmt(a.seats)+' slots · '+fmt(a.cost)+' credits · '+fmt(a.onTime)+' / '+fmt(a.arrivals)+' arrivals on time'],['Compare weighted measures',fmt(a.fill)+'% fill · '+fmt(a.costPerBoarding)+' credits/boarding · '+fmt(a.onTimeRate)+'% on time']]};
   stopOverview(true);const root=by('shuttle-overview'),kpis=el('div','shuttle-overview-kpis'),visual=el('div','shuttle-overview-chart');
   for(const [name,formula,result] of metricRows){const card=el('div');card.append(el('span','',name),el('strong','',result));kpis.append(card)}

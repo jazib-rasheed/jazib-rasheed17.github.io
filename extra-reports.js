@@ -1,17 +1,13 @@
-/* Independent fictional datasets; no actual transactions, geography or identities. */
+/* Independent fictional datasets; no actual transactions, service observations or identities; NYC outline is a geographic reference. */
 (() => {
  'use strict';
  const by=id=>document.getElementById(id),fmt=v=>v.toLocaleString('en-US',{maximumFractionDigits:1}),sum=(r,c)=>r.reduce((a,b)=>a+b[c],0);
  const groups=(rows,c,metric)=>[...new Set(rows.map(r=>r[c]))].map(label=>({label,value:metric(rows.filter(r=>r[c]===label))}));
- const stores=[],districts=[];
+ const stores=[],districts=window.portfolioCity.rows;
  for(let c=1;c<=4;c++)for(let s=0;s<3;s++)for(let g=0;g<4;g++){
   const units=(g===0?41:g===1?29:g===2?19:11)+c*4+s*7+((c+g+s)%3)*3;
   const gross=units*(4+g*3),refund=(1+(c+2*s+g)%5)*(4+g*3);
   stores.push(['Cycle '+c,'Store '+'ABC'[s],['Paper','Tools','Lighting','Textiles'][g],units,gross,refund,gross-refund]);
- }
- for(let c=1;c<=4;c++)for(let z=1;z<=6;z++){
-  const requests=29+z*9+c*5+(c*z%5)*7,fulfilled=Math.floor(requests*(.56+((z+2*c)%6)*.065));
-  districts.push(['Cycle '+c,'Zone '+z,requests,fulfilled,requests-fulfilled]);
  }
  function selection(id,filter,kind,invented,filterName){
   const sel=by(filter).value,cycle=by(id+'-cycle').value;

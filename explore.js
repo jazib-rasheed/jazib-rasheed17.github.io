@@ -46,36 +46,20 @@
 })();
 
 (() => {
-  // Original fictional waterfront city geometry, inspired by New York. No map tiles or real observations.
+  // NYC Open Data borough outline with invented zone positions and counts. No map tiles or real observations.
   const el=key=>document.getElementById('hex-'+key);
   const canvas=el('map'),g=canvas.getContext('2d'),pin=el('pin');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const {sin,cos,PI,exp,sqrt,round}=Math;
-  const cells=[],radius=8,deg=PI/180;
-  // Three deliberately invented land masses, separated by two broad waterways.
-  const land=[
-    [[-11,-11],[-4,-11],[-3,-7],[-5,-3],[-6,1],[-7,5],[-7,11],[-12,11],[-12,-6]],
-    [[1,-12],[4,-10],[3.6,-6],[1.7,-2],[-.6,2],[-2.2,6],[-4,9],[-5.1,8],[-4.8,4],[-3.6,0],[-2.1,-4],[-.2,-8]],
-    [[6,-11],[12,-11],[13,-2],[13,11],[-2,11],[-.2,7],[2.2,3],[4.1,-1],[5.5,-5]]
-  ];
-  const isLand=(x,y)=>land.some(p=>inside(p,x,y));
-  const cellValue=(x,y)=>{
-    const bump=(u,v,s)=>exp(-((x-u)**2+(y-v)**2)/(2*s*s));
-    return Math.max(1,Math.min(100,round(5+78*bump(-2,-1.6,2.38)+55*bump(4.35,2,2.2)+40*bump(-5.6,4,1.6)+19*bump(3,-5,1.8)+5*(1+sin(.81*x+1.24*y)))));
-  };
-  for(let r=-radius;r<=radius;r++){
-    let col=0;
-    for(let q=Math.max(-radius,-r-radius);q<=Math.min(radius,radius-r);q++){
-      const x=sqrt(3)*(q+r/2),y=1.5*r;
-      if(isLand(x,y))cells.push({x,y,row:r+radius+1,col:++col,value:cellValue(x,y),index:cells.length});
-    }
-  }
+  const {land,anchors,points}=window.portfolioCity,deg=PI/180;
+  const cells=anchors.map(([x,y],i)=>({x,y,value:points[i].value,index:i}));
+  const maxValue=Math.max(...cells.map(c=>c.value));
   const peak=cells.reduce((p,c)=>p.value>=c.value?p:c).index;
   const slider=el('index'),turn=el('angle'),rotate=el('run'),top=el('top');
   let selected=peak,angle=25,overhead=false,spin=false,raf=0,last=null,drag=null,faces=[];
   const mix=(a,b,t)=>a.map((n,i)=>n+(b[i]-n)*t);
   function shade(value,k=1){
-    const v=value/100;
+    const v=value/maxValue;
     const rgb=v<.42?mix([205,222,240],[68,126,190],v/.42):mix([68,126,190],[20,55,99],(v-.42)/.58);
     return 'rgb('+rgb.map(n=>round(n*k)).join(',')+')';
   }
@@ -91,32 +75,20 @@
     const d=Math.min(2,window.devicePixelRatio||1);
     if(canvas.width!==round(w*d)||canvas.height!==round(h*d)){canvas.width=round(w*d);canvas.height=round(h*d)}
     g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.lineJoin='round';
-    const a=angle*deg,tilt=overhead?1:.59,scale=Math.min(w/40,(h-28)/(overhead?39:30));
+    const a=angle*deg,tilt=overhead?1:.59,scale=Math.min(w/42,(h-28)/(overhead?42:31));
     const midX=w*.5,midY=overhead?h*.5:h*.57;
     const grid=cells.map(c=>({...c,u:c.x*cos(a)-c.y*sin(a),v:c.x*sin(a)+c.y*cos(a)})).sort((one,two)=>one.v-two.v);
-    const offsets=Array.from({length:6},(_,i)=>[.78*cos(a+(30+60*i)*deg),.78*sin(a+(30+60*i)*deg)]);
+    const offsets=Array.from({length:6},(_,i)=>[1.0*cos(a+(30+60*i)*deg),1.0*sin(a+(30+60*i)*deg)]);
     const project=(u,v,z)=>[midX+scale*u,midY+scale*(tilt*v-z)];
     const mapPoint=(x,y,z=0)=>project(x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z);
-    const base=[[-14,-13],[14,-13],[14,13],[-14,13]];
+    const base=[[-14,-14],[14,-14],[14,14],[-14,14]];
     if(!overhead)polygon(base.map(([x,y])=>mapPoint(x,y,-.65)),'#66798d','#586c80',1);
     polygon(base.map(([x,y])=>mapPoint(x,y)),'#b3c6da','#8fa0b2',.65);
-    // Darker water edge and pale urban land. Road grid clips to fictional coastlines.
-    for(const shape of land){
-      const pts=shape.map(([x,y])=>mapPoint(x,y,.05));
-      polygon(pts,'#e3e7ed','#abb7c7',.9);
-      g.save();g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.clip();
-      for(let k=-20;k<=20;k+=1.35){
-        const p0=mapPoint(k,-18,.07),p1=mapPoint(k+6,18,.07),p2=mapPoint(-18,k,.07),p3=mapPoint(18,k-5,.07);
-        g.strokeStyle='#f9fbfe';g.lineWidth=Math.max(.6,scale*.12);g.beginPath();g.moveTo(...p0);g.lineTo(...p1);g.moveTo(...p2);g.lineTo(...p3);g.stroke();
-      }
-      g.restore();
-    }
-    for(const bridge of [[[-5,-4],[-1.8,-3]],[[-5,4],[-2,4]],[[1.5,0],[4.2,1]],[[-2,6],[1,7]]]){
-      const pts=bridge.map(([x,y])=>mapPoint(x,y,.08));g.strokeStyle='#627985';g.lineWidth=Math.max(2,scale*.21);g.beginPath();g.moveTo(...pts[0]);g.lineTo(...pts[1]);g.stroke();g.strokeStyle='#faf3d4';g.lineWidth=Math.max(1,scale*.11);g.stroke();
-    }
+    // Simplified real NYC borough land outlines; no invented roads or bridges.
+    for(const shape of land)polygon(shape.map(([x,y])=>mapPoint(x,y,.05)),'#e3e7ed','#879db0',.9);
     faces=[];let anchor;
     for(const cell of grid){
-      const z=overhead?0:.15+cell.value*.052;
+      const z=overhead?0:.15+cell.value/maxValue*4.3;
       const foot=offsets.map(([x,y])=>project(cell.u+x,cell.v+y,0));
       const cap=offsets.map(([x,y])=>project(cell.u+x,cell.v+y,z));
       const chosen=cell.index===selected;
@@ -154,17 +126,17 @@
   function select(i){
     selected=clamp(i,0,cells.length-1);
     const c=cells[selected];
-    pin.innerHTML='Column '+(selected+1)+' · <b>'+c.value+'</b>';
-    el('output').textContent=(selected+1)+' / '+cells.length+' · Value '+c.value;
+    pin.innerHTML='Zone '+(selected+1)+' · <b>'+c.value+' requests</b>';
+    el('output').textContent='Zone '+(selected+1)+' · '+c.value+' fictional requests';
     slider.max=cells.length;slider.value=selected+1;
-    slider.setAttribute('aria-valuetext','Column '+(selected+1)+' of '+cells.length+', value '+c.value);
+    slider.setAttribute('aria-valuetext','Zone '+(selected+1)+' of '+cells.length+', '+c.value+' fictional requests');
     dataButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
     render();
   }
   function setTop(v){
     overhead=v;top.dataset.active=String(v);top.textContent=v?'3D view':'Top view';
-    el('help').textContent=v?'Fictional waterfront city, top view. Darker cells have higher invented values. Select a cell or use the column slider.':'NYC-inspired, invented geography and unitless values. Drag or use controls; taller, darker columns have higher values.';
-    canvas.setAttribute('aria-label',v?'Top view of the fictional city, coloured by synthetic value. All values follow.':'3D view of a fictional New York-inspired waterfront city. Height and colour represent an invented value from 0 to 100. All values follow.');
+    el('help').textContent=v?'New York City, top view. Darker markers show more fictional requests. Select a zone or use the slider.':'New York City borough outlines, fictional request counts across all four cycles. Drag or use controls; taller, darker columns indicate more requests.';
+    canvas.setAttribute('aria-label',v?'Top view of New York City with invented request counts. Exact data follows.':'3D map of New York City with six fictional sample zones; heights represent total invented requests. Exact data follows.');
     setAngle(v?0:25);
   }
   function inside(pts,x,y){
@@ -208,12 +180,12 @@
   slider.oninput=()=>{stop();select(+slider.value-1)};
   function table(){
     const make=(tag,copy='')=>{const n=document.createElement(tag);n.textContent=copy;return n};
-    const t=make('table');t.append(make('caption','Synthetic values · 0 to 100 · Read across each row'));
+    const t=make('table');t.append(make('caption','All four fictional cycles · invented requests by zone'));
     const body=make('tbody');let tr;
     for(const c of cells){
-      if(c.col===1){tr=make('tr');const label=make('th','Row '+c.row);label.scope='row';tr.append(label);body.append(tr)}
+      tr=make('tr');const label=make('th','Zone '+(c.index+1));label.scope='row';tr.append(label);body.append(tr);
       const td=make('td'),b=make('button',String(c.value));b.type='button';
-      b.setAttribute('aria-label','Column '+(c.index+1)+', value '+c.value);
+      b.setAttribute('aria-label','Zone '+(c.index+1)+', '+c.value+' fictional requests');
       b.onclick=()=>{stop();select(c.index)};
       b.tabIndex=c.index===peak?0:-1;
       b.onkeydown=e=>{

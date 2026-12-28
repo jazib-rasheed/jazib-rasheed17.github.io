@@ -57,17 +57,17 @@
       limits:['No filters; both sketches are always shown.','A smaller share spread is one definition of evenness.','The label colors do not measure visual contrast.','The example does not indicate which palette is preferable.']
     },
     shuttle:{
-      grain:'One deterministic synthetic aggregate row per ordinal cycle, weekday category, relative hour slot and generic service.',
-      includes:'Four invented cycles, five generic weekday labels, three relative hour categories and three fictional services. All scenes use the service and cycle filters.',
+      grain:'One deterministic synthetic aggregate row per fictional month, weekday category, relative hour slot and generic service.',
+      includes:'Four invented months, five generic weekday labels, three relative hour categories and three fictional services. All scenes use the service and month filters.',
       excludes:'Actual passengers, clients, route names, dates, clock times, locations, schedules, monetary costs or real performance.',
       steps:[
-        ['Generate fictional cells','Combine ordinal cycles, weekday labels, relative hours and generic services. Invent arrivals, seat slots, boardings, credit tokens and on-time events; boardings ≤ seats and on-time ≤ arrivals.','4 × 5 × 3 × 3 = 180 aggregate rows'],
-        ['Select scope','Keep matching service and cycle rows; retain all weekday and relative hour categories.','Matching rows = intersection of both filters'],
+        ['Generate fictional cells','Combine fictional months, weekday labels, relative hours and generic services. Invent arrivals, seat slots, boardings, credit tokens and on-time events; boardings ≤ seats and on-time ≤ arrivals.','4 × 5 × 3 × 3 = 180 aggregate rows'],
+        ['Select scope','Keep matching service and month rows; retain all weekday and relative hour categories.','Matching rows = intersection of both filters'],
         ['Sum components','Sum boardings, offered seat slots, simulation credits, arrival events and on-time arrival events. Counts are not unique people.','B = Σ boardings; S = Σ slots; C = Σ credits; A = Σ arrivals; O = Σ on-time'],
-        ['Compare weighted measures','Group boardings by cycle, weekday/hour and service; use each measure’s own denominator. Ratios are computed from summed components before rounding.','Fill = B/S×100; credits/boarding = C/B; on-time = O/A×100; service share = service B/B×100']
+        ['Compare weighted measures','Group boardings by month, weekday/hour and service; use each measure’s own denominator. Ratios are computed from summed components before rounding.','Fill = B/S×100; credits/boarding = C/B; on-time = O/A×100; service share = service B/B×100']
       ],
-      flow:['Independent toy-model inputs','Service + cycle selection','Group counts and weighted ratios','Six scenes, overview and exact CSV'],
-      limits:['Entirely invented, not transformed from any real client or operational data.','Ordinal cycles and relative hours have no corresponding dates, clock times or schedules.','Boardings are not distinct riders. Offered seat slots are fictional across arrival events.','Simulation credits are comparison tokens, not money. On-time is a generated binary label, not a real-world service target.','No real costs, forecasts, capacity or performance conclusions can be inferred.']
+      flow:['Independent toy-model inputs','Service + month selection','Group counts and weighted ratios','Six scenes, overview and exact CSV'],
+      limits:['Entirely invented, not transformed from any real client or operational data.','Fictional months and relative hours have no corresponding dates, clock times or schedules.','Boardings are not distinct riders. Offered seat slots are fictional across arrival events.','Simulation credits are comparison tokens, not money. On-time is a generated binary label, not a real-world service target.','No real costs, forecasts, capacity or performance conclusions can be inferred.']
     },
     store:{
       grain:'One invented aggregate per ordinal cycle, store and product group; 48 rows before filtering.',
@@ -78,12 +78,12 @@
       limits:['Credits are fictional units, not money.','No transaction-level observations or real store performance.','Cumulative shares use unrounded values; displayed figures are rounded.']
     },
     district:{
-      grain:'One invented aggregate per ordinal cycle and numbered schematic zone; 24 rows before filtering.',
+      grain:'One invented aggregate per ordinal cycle and numbered fictional sample zone; 24 rows before filtering.',
       includes:'Selected cycle and zone; all categories of requests.',
-      excludes:'Actual geographic boundaries, locations, people, clients or services.',
+      excludes:'Real observed service locations, people, clients or services. Geographic outline only is real.',
       steps:[['Generate','Create 24 deterministic toy rows.','4 × 6 = 24'],['Select','Intersect zone and cycle filters.','Matching rows'],['Count outcomes','Each request is fulfilled or unfulfilled.','Unfulfilled = requests − fulfilled'],['Compare','Sum counts across selection; compute weighted rate.','Rate = Σ fulfilled ÷ Σ requests × 100']],
-      flow:['Toy zone aggregates','Select zones and cycles','Sum and divide','Schematic, charts and CSV'],
-      limits:['The map is a schematic six-cell grid, not geography.','No real service outcomes or causal evidence.','Rate uses summed counts, not an average of zone rates.']
+      flow:['Toy zone aggregates','Select zones and cycles','Sum and divide','NYC map, charts and CSV'],
+      limits:['Simplified real NYC borough boundaries from NYC Department of City Planning / NYC Open Data. Sample positions and values are invented; they are not observations about NYC.','No real service outcomes or causal evidence.','Rate uses summed counts, not an average of zone rates.']
     },
     reportList:{
       grain:'One simulated unitless intensity per sensor and time step in a fixed animation frame.',
@@ -156,10 +156,10 @@
     }
     if(key==='shuttle'){
       const a=f.summary;
-      return {question:'How can six related measures tell a coherent fictional shuttle story?',figure:count(a.boardings),figureLabel:'Fictional boardings in selection',pattern:a.peak[0]+' · '+a.peak[1]+' is the largest invented weekday/hour total ('+count(a.peak[2])+' boardings).',meaning:'Use the same service and cycle filters to inspect boardings, demand, service share, weighted seat fill, credits per boarding and on-time arrivals. Methodology and Data show the denominators and underlying generated aggregates.',limits:'All scenarios, labels and numbers are invented. Credits are not money, ordinal slots are not real schedules, and no real client, passenger, costs or performance is represented.'};
+      return {question:'How can six related measures tell a coherent fictional shuttle story?',figure:count(a.boardings),figureLabel:'Fictional boardings in selection',pattern:a.peak[0]+' · '+a.peak[1]+' is the largest invented weekday/hour total ('+count(a.peak[2])+' boardings).',meaning:'Use the same service and month filters to inspect boardings, demand, service share, weighted seat fill, credits per boarding and on-time arrivals. Methodology and Data show the denominators and underlying generated aggregates.',limits:'All scenarios, labels and numbers are invented. Credits are not money, ordinal slots are not real schedules, and no real client, passenger, costs or performance is represented.'};
     }
     if(key==='store'){const a=f.summary;return {question:'Which fictional product groups contribute most after returns?',figure:count(a.net)+' credits',figureLabel:'Net sales credits',pattern:a.byGroup[0].label+' leads the selection with '+count(a.byGroup[0].value)+' net credits.',meaning:'Compare the cumulative group shares and refund share before deciding what to inspect next.',limits:'All shops, categories and figures are invented; credits are not currency.'}}
-    if(key==='district'){const a=f.summary;return {question:'Where are fictional requests concentrated, and how many were fulfilled?',figure:percent(a.rate),figureLabel:'Weighted fulfillment rate',pattern:count(a.fulfilled)+' of '+count(a.requests)+' fictional requests were fulfilled.',meaning:'Compare unfulfilled totals by abstract zone; investigate causes separately.',limits:'No real geography, operations or outcomes; illustrative data only.'}}
+    if(key==='district'){const a=f.summary;return {question:'Where are fictional requests concentrated, and how many were fulfilled?',figure:percent(a.rate),figureLabel:'Weighted fulfillment rate',pattern:count(a.fulfilled)+' of '+count(a.requests)+' fictional requests were fulfilled.',meaning:'Compare unfulfilled totals by abstract zone; investigate causes separately.',limits:'Real NYC outline only; invented zones, operations and outcomes. Nothing about actual service demand is claimed.'}}
     const high=r.reduce((a,b)=>a[1]>=b[1]?a:b),low=r.reduce((a,b)=>a[1]<=b[1]?a:b);
     return {
       question:'Which simulated sensor has the highest peak, and what does the peak leave out?',
