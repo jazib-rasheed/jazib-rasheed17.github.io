@@ -63,20 +63,20 @@
    const a=f.summary,peak=a.peak,top=a.mix.reduce((p,q)=>p.value>=q.value?p:q);
    const markMax=points=>points.map(p=>({...p,accent:p.value===Math.max(...points.map(x=>x.value))}));
    return [
-    scene('Boardings per month','Total fictional boardings',a.boardings,'Monthly boardings add up to the selected total.',markMax(a.cycles),'boardings',null,{metricUnit:'boarding',chart:'area'}),
-    scene('Weekday and hour demand','Peak weekday/hour boardings',peak[2],peak[0]+' · '+peak[1]+' has the highest count. See the exact relative-hour matrix below.',[],'boardings',null,{three:a.matrix,highlight:peak,metricUnit:'boarding'}),
-    scene('Service mix','Largest service share (%)',top.value,a.mix.length===1?'Only '+top.label+' is selected, so its share is 100%.':top.label+' has the largest share of boardings in the current selection.',markMax(a.mix),'%',100,{metricUnit:'percent',chart:'donut'}),
-    scene('Seats filled','Weighted seat fill (%)',a.fill,fmt(a.boardings)+' boardings ÷ '+fmt(a.seats)+' offered seat slots. Rates use summed seats.',a.fillByService,'%',100,{metricUnit:'percent',chart:'battery',parts:[pt('Filled seats',a.boardings),pt('Unused seats',a.seats-a.boardings)]}),
+    scene('Boardings per month','Total fictional boardings',a.boardings,'Selected monthly boardings.',markMax(a.cycles),'boardings',null,{metricUnit:'boarding',chart:'area'}),
+    scene('Weekday and hour demand','Peak weekday/hour boardings',peak[2],peak[0]+' · '+peak[1]+' has the highest count. Matrix below.',[],'boardings',null,{three:a.matrix,highlight:peak,metricUnit:'boarding'}),
+    scene('Service mix','Largest service share (%)',top.value,a.mix.length===1?'Only '+top.label+' is selected, so its share is 100%.':top.label+' has the largest boarding share.',markMax(a.mix),'%',100,{metricUnit:'percent',chart:'donut'}),
+    scene('Seats filled','Weighted seat fill (%)',a.fill,fmt(a.boardings)+' boardings ÷ '+fmt(a.seats)+' offered seat slots (weighted).',a.fillByService,'%',100,{metricUnit:'percent',chart:'battery',parts:[pt('Filled seats',a.boardings),pt('Unused seats',a.seats-a.boardings)]}),
     scene('Cost per boarding','Simulation credits per boarding',a.costPerBoarding,fmt(a.cost)+' simulation credits ÷ '+fmt(a.boardings)+' boardings.',a.costByService,'credits/boarding',null,{metricUnit:'credits per boarding',chart:'lollipop'}),
-    scene('On-time arrivals','Weighted on-time arrivals (%)',a.onTimeRate,fmt(a.onTime)+' of '+fmt(a.arrivals)+' selected arrivals are marked on time. Rates use summed counts.',a.onTimeByService,'%',100,{metricUnit:'percent',chart:'clock',parts:[pt('On time',a.onTime),pt('Not on time',a.arrivals-a.onTime)]})
+    scene('On-time arrivals','Weighted on-time arrivals (%)',a.onTimeRate,fmt(a.onTime)+' of '+fmt(a.arrivals)+' arrivals were on time (weighted).',a.onTimeByService,'%',100,{metricUnit:'percent',chart:'clock',parts:[pt('On time',a.onTime),pt('Not on time',a.arrivals-a.onTime)]})
    ];
   }
   if(key==='store'){
    const a=f.summary,top=a.byGroup[0],share=100*top.value/a.net;
    return [
-    scene('What stayed after returns?','Net sales',a.net,'All selected gross credits less refunds. The cycles add to the net total.',a.byCycle,'credits',null,{metricUnit:'credits',chart:'blocks'}),
+    scene('What stayed after returns?','Net sales',a.net,'Gross credits minus refunds, summed across cycles.',a.byCycle,'credits',null,{metricUnit:'credits',chart:'blocks'}),
     scene('Which groups drive sales?','Largest group share (%)',share,top.label+' contributes '+fmt(top.value)+' of '+fmt(a.net)+' net credits. The percentages add up as you go down.',a.byGroup,'credits',null,{metricUnit:'percent',chart:'pareto'}),
-    scene('What was refunded?','Refund share (%)',100*a.refunds/a.gross,'Refund share is refunded credits divided by gross credits, not net sales. Compare the retained and refunded amounts.',[pt('Retained',a.net),pt('Refunded',a.refunds)],'credits',null,{metricUnit:'percent',chart:'donut'})
+    scene('What was refunded?','Refund share (%)',100*a.refunds/a.gross,'Refund share is refunded credits divided by gross credits, not net sales. ',[pt('Retained',a.net),pt('Refunded',a.refunds)],'credits',null,{metricUnit:'percent',chart:'donut'})
    ];
   }
   if(key==='district'){
@@ -84,7 +84,7 @@
    return [
     scene('Where are requests concentrated?','Total fictional requests',a.requests,max.label+' has the largest selected total ('+fmt(max.value)+').',a.byZone,'requests',null,{metricUnit:'request',chart:'map'}),
     scene('How many were fulfilled?','Weighted fulfillment rate (%)',a.rate,fmt(a.fulfilled)+' of '+fmt(a.requests)+' fictional requests were fulfilled.',[pt('Fulfilled',a.fulfilled),pt('Unfulfilled',a.unmet)],'requests',null,{metricUnit:'percent',chart:'donut'}),
-    scene('Where is follow-up needed?','Unfulfilled requests',a.unmet,'Compare remaining requests by zone to see where follow-up could be useful in this fictional exercise. Counts do not identify causes.',a.byUnmet,'requests',null,{metricUnit:'request',chart:'lollipop'})
+    scene('Where is follow-up needed?','Unfulfilled requests',a.unmet,'Compare unfulfilled requests by zone. Counts do not identify causes.',a.byUnmet,'requests',null,{metricUnit:'request',chart:'lollipop'})
    ];
   }
   const hi=r.reduce((a,b)=>a[1]>=b[1]?a:b),lo=r.reduce((a,b)=>a[1]<=b[1]?a:b);

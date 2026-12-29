@@ -306,11 +306,11 @@
     const label=(xx,yy,str,anchor='middle')=>'<text x="'+xx+'" y="'+yy+'" text-anchor="'+anchor+'" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">'+str+'</text>';
     let markup='';
     for(let n of [0,high]){
-      markup+=(n===0?'<path d="M32 '+y(n)+'H'+(w-17)+'" stroke="#d4e1e3"/>':'')+label(24,y(n)+4,n,'end');
+      markup+=(n===0?'<path d="M32 '+y(n)+'H'+(w-17)+'" stroke="#d6e1eb"/>':'')+label(24,y(n)+4,n,'end');
     }
     current.forEach((r,i)=>{markup+=label(x(i),h-7,r.cycle)});
     function draw(rows,secondary){
-      const colour=secondary?'#64748b':'#00695e';
+      const colour=secondary?'#64748b':'#285d98';
       const path=rows.map((r,i)=>x(i)+','+y(r.end)).join(' ');
       markup+='<polyline points="'+path+'" stroke="'+colour+'" stroke-width="2.7" fill="none" stroke-linejoin="round" '+(secondary?'stroke-dasharray="6 4"':'')+'/>';
       rows.forEach((r,i)=>{
@@ -321,7 +321,7 @@
     draw(current,false);
     const selected=+cursor.value-1;
     markup+='<path d="M'+x(selected)+' 15 V'+y(0)+'" stroke="#64748b" stroke-dasharray="3 4" fill="none"/>'
-      +'<circle cx="'+x(selected)+'" cy="'+y(current[selected].end)+'" r="6" fill="#00695e" stroke="white" stroke-width="2"/>';
+      +'<circle cx="'+x(selected)+'" cy="'+y(current[selected].end)+'" r="6" fill="#285d98" stroke="white" stroke-width="2"/>';
     plot.innerHTML='<svg aria-hidden="true" viewBox="0 0 '+w+' '+h+'" width="100%" height="100%">'+markup+'</svg>';
   }
   function queue(){

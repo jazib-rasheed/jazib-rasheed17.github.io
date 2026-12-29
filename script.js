@@ -7,7 +7,7 @@ group('layer',i=>$('#layer').textContent=['Standardize source fields and data ty
 group('role',r=>{
  const records=all('[data-demo-scope]');
  records.forEach(row=>{row.hidden=row.dataset.demoScope!==r});
- $('#role').textContent=({A:'Asterquill Works',B:'Braventhorn Systems'}[r])+' · '+records.filter(row=>!row.hidden).length+' of '+records.length+' fictional rows visible.';
+ $('#role').textContent=({A:'Talivo Hardware',B:'Kivora Tech',C:'Vemelo Bank'}[r])+' · '+records.filter(row=>!row.hidden).length+' of '+records.length+' fictional rows visible.';
 });
 group('stack',i=>$('#stack-result').textContent=['ClickHouse provides the analytical database where modeled data can be queried.','dbt organizes SQL transformations into models and makes dependencies explicit.','Downstream reporting can use modeled data to answer defined analytical questions.'][i]);
 group('report-flow',i=>$('#report-flow').textContent=['Start with a question and define what the report is meant to explain.','Use Claude to shape an outline and a first explanation from approved inputs.','Check each calculation, reconcile the figures and separate observations from interpretations.','Write a clear story and review it against the verified results before sharing.'][i]);
@@ -74,7 +74,7 @@ function landscape(ctx,f,deg,hero){
   prev=pts;
  }
  if(hero){const row=rows[sensor],selected=Array.from({length:139},(_,i)=>P(i/6,sensor,smooth(row,i/6)));
- line(g,selected,'#071e3566',3);line(g,selected,'#ecffac',1.8);return P(step,sensor,row[step])}
+ line(g,selected,'#071e3566',3);line(g,selected,'#ffd19e',1.8);return P(step,sensor,row[step])}
 }
 function flat({g,w,h},s,f){
  const pos=(x,z)=>[w*.09+x/23*w*.83,h*.84-z/100*h*.62];
