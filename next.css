@@ -452,3 +452,18 @@ body > footer{position:relative;z-index:1}
 /* Learning provider marks are not credential badges. */
 #skills .learning-icon.provider-logo{background:#fff;border:1px solid #d6dbe0;color:#43546b}
 #skills .learning-icon.provider-logo img{display:block;width:30px;height:30px;object-fit:contain}
+
+
+/* Revision 16: local publisher cover; preserve the About timeline rail. */
+#about .books-visual .book-entry{
+  display:grid;grid-template-columns:clamp(84px,12vw,120px) minmax(0,1fr);
+  gap:clamp(12px,2vw,24px);align-items:start;margin:12px 0 0;max-width:620px
+}
+#about .books-visual .book-entry img{
+  display:block;width:100%;height:auto;border:1px solid #d3dce7;border-radius:3px;
+  box-shadow:0 3px 8px #203d5b22
+}
+#about .books-visual .book-entry figcaption{display:block;min-width:0;margin:0;text-align:left}
+#about .books-visual .book-entry h4{font-size:1.05rem;line-height:1.3;color:#233c5b;margin:3px 0 5px}
+#about .books-visual .book-author{color:#394c63;font-weight:600;margin:0 0 12px}
+#about .books-visual .book-cover-credit{font-size:.75rem;line-height:1.5;color:#485b70;margin:0;overflow-wrap:anywhere}
