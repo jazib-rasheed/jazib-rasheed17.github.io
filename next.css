@@ -389,3 +389,66 @@ footer .brand .wordmark{color:#e5edf6}footer .wordmark .name-j{color:#a7cef1;bor
 @media(prefers-reduced-motion:reduce){
  #about .journey-sticker svg,#about:not([hidden]) .journey-sticker svg,#about .journey-sticker:hover svg{animation:none!important;transition:none!important;transform:none!important}
 }
+
+
+/* Revision 14: put the shared footer above Home's isolated fixed backdrop. */
+body > footer{position:relative;z-index:1}
+/* Revision 15: one continuous vertical rail through the four About steps.
+   Each rail segment bridges the next grid gap; the first and last end at
+   the marker centers. The rail lives in the gutter, never over the charts. */
+#about .about-timeline{
+  --timeline-gutter:64px;--timeline-marker:38px;--timeline-gap:26px;
+  --timeline-line:#6b87a6;--timeline-card-pad:20px;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--timeline-gap);
+  padding-inline-start:var(--timeline-gutter);margin:24px 0 28px;min-width:0
+}
+#about .about-timeline > .life-journey,
+#about .about-timeline .about-visuals > section{
+  position:relative;min-width:0;--timeline-edge:0px;--timeline-heading-inset:0px
+}
+#about .about-timeline > .life-journey{display:flow-root;margin:0}
+#about .about-timeline .about-visuals{grid-template-columns:minmax(0,1fr);margin:0;gap:var(--timeline-gap)}
+#about .about-timeline .about-visuals > section{
+  padding:var(--timeline-card-pad);--timeline-edge:1px;
+  --timeline-heading-inset:calc(var(--timeline-card-pad) + 1px)
+}
+#about .about-timeline > .life-journey::before,
+#about .about-timeline .about-visuals > section::before{
+  content:"";position:absolute;pointer-events:none;
+  left:calc(-.5 * var(--timeline-gutter) - var(--timeline-edge));
+  transform:translateX(-50%);width:3px;
+  top:calc(-1 * var(--timeline-edge));
+  bottom:calc(-1 * (var(--timeline-gap) + var(--timeline-edge) + 1px));
+  background:var(--timeline-line)
+}
+#about .about-timeline > .life-journey::before{top:calc(5px + .5 * var(--timeline-marker))}
+#about .about-timeline .books-visual::before{
+  bottom:auto;height:calc(var(--timeline-card-pad) + 1px + .5 * var(--timeline-marker))
+}
+#about .about-timeline .about-step-heading{
+  position:relative;display:flex;align-items:center;min-height:var(--timeline-marker)
+}
+#about .about-step-heading > span:last-child{min-width:0}
+#about .about-timeline .about-step-number{
+  position:absolute;z-index:1;top:0;
+  left:calc(-.5 * var(--timeline-gutter) - .5 * var(--timeline-marker) - var(--timeline-heading-inset));
+  display:inline-flex;align-items:center;justify-content:center;
+  width:var(--timeline-marker);height:var(--timeline-marker);
+  border:2px solid #f5f7fa;border-radius:50%;background:#285d98;color:#fff;
+  font-size:.83rem;font-weight:750;line-height:1;font-variant-numeric:tabular-nums
+}
+#about .books-visual p{margin-bottom:0}
+@media(max-width:600px){
+  #about .about-timeline{
+    --timeline-gutter:34px;--timeline-marker:26px;--timeline-gap:20px;--timeline-card-pad:14px;
+    margin-inline-start:-6px
+  }
+  #about .about-timeline .about-step-number{font-size:.7rem}
+}
+@media(forced-colors:active){
+  #about .about-timeline{--timeline-line:CanvasText}
+  #about .about-timeline .about-step-number{border-color:CanvasText;background:Canvas;color:CanvasText}
+}
+/* Learning provider marks are not credential badges. */
+#skills .learning-icon.provider-logo{background:#fff;border:1px solid #d6dbe0;color:#43546b}
+#skills .learning-icon.provider-logo img{display:block;width:30px;height:30px;object-fit:contain}
