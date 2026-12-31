@@ -243,7 +243,7 @@
     explanation.append(meaningBox,limitsBox);
     const action=node('button','narrative-next','Explore the charts →');action.type='button';
     action.onclick=()=>{select(1);tabs[1].focus()};
-    summaryPanel.append(player.element,question,highlight,explanation,action);
+    summaryPanel.append(player.element,...(['shuttle','store','district'].includes(key)?[]:[question,highlight,explanation]),action);
     function updateNarrative(f){
       const result=narrative(key,f);player.update(f,result);
       for(const [el,value] of [[question,result.question],[number,result.figure],[numberLabel,result.figureLabel],[pattern,result.pattern],[meaning,result.meaning],[limit,result.limits]])if(el.textContent!==value)el.textContent=value;
