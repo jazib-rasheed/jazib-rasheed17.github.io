@@ -183,3 +183,7 @@ footer .jr-j,footer .jr-r{fill:#a9d1f5}footer .jr-pie{fill:#ffa56a}
 .medallion-cover-snapshot .med-layer-key small{display:block;color:#4b6175;font-size:.67rem;margin-top:2px}
 .medallion-cover-snapshot .med-snapshot-caption{margin-top:11px;text-align:left;justify-content:flex-start}
 @container(max-width:395px){.medallion-cover-snapshot .med-layer-key{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}}
+
+/* Data-oriented JR mark: the J incorporates rising bars; the R follows a node-link path. */
+.jr-mark{background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect x='1' y='1' width='46' height='46' rx='11' fill='%23152133'/%3E%3Cpath d='M19 9v21c0 5-3 8-7 8s-6-3-6-6' fill='none' stroke='%238bd4f5' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 29v-3m4 3v-7m4 7V17' fill='none' stroke='%23f6a960' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M25 38V9h8c6 0 9 3 9 8s-3 8-9 8h-8m8 0 9 13' fill='none' stroke='%23f6faff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='9' r='2' fill='%23f6a960'/%3E%3Ccircle cx='33' cy='25' r='2' fill='%23f6a960'/%3E%3Ccircle cx='42' cy='38' r='2' fill='%23f6a960'/%3E%3C/svg%3E")}
+.jr-mark>*{display:none}
