@@ -8,23 +8,41 @@ for(let c=1;c<=4;c++)for(let z=1;z<=6;z++){
 const points=anchors.map((_,i)=>({label:'Zone '+(i+1),value:rows.filter(r=>r[1]==='Zone '+(i+1)).reduce((a,r)=>a+r[2],0)}));
 const credit='Geography: NYC Department of City Planning / NYC Open Data, Borough Boundaries (simplified). Zones and all values are fictional.';
 function renderMap(container,selection){
- const make=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls||'';if(txt!==undefined)n.textContent=txt;return n};
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
- svg.setAttribute('viewBox','0 0 480 425');svg.setAttribute('class','nyc-map');svg.setAttribute('aria-hidden','true');
- const add=(tag,attrs,txt)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(txt)n.textContent=txt;svg.append(n);return n};
- const xy=([x,y])=>[240+x*14.6,212+y*14.6];
- for(const p of land)add('polygon',{points:p.map(q=>xy(q).join(',')).join(' '),fill:'#e9eef3',stroke:'#879db0','stroke-width':.8,'stroke-linejoin':'round'});
- const max=Math.max(1,...selection.map(p=>p.value));
- const legend=make('ul','nyc-legend');
- anchors.forEach((a,i)=>{
-  const label='Zone '+(i+1),p=selection.find(x=>x.label===label),[x,y]=xy(a),strength=p?p.value/max:0,R=15;
-  const color=p?'hsl(211 65% '+(72-strength*37)+'%)':'#a7b4c1';
-  add('polygon',{points:Array.from({length:6},(_,k)=>[x+R*Math.cos(k*Math.PI/3),y+R*Math.sin(k*Math.PI/3)].join(',')).join(' '),fill:color,stroke:p?'#fff':'#586c80','stroke-width':2,'stroke-dasharray':p?'none':'3 2'});
-  add('text',{x,y:y+4,'text-anchor':'middle','font-size':12,'font-weight':750,fill:p&&strength>.45?'#fff':'#112b43'},String(i+1));
-  const li=make('li','','');const dot=make('span','chart-dot');dot.style.background=color;dot.setAttribute('aria-hidden','true');
-  li.append(dot,make('span','',label),make('strong','',p?p.value.toLocaleString('en-US')+' requests':'Not selected'));legend.append(li);
- });
- container.append(make('p','plot-unit','Invented requests · New York City'),svg,make('p','map-scale','Darker blue = more within this selection; gray = not selected.'),legend,make('p','map-credit',credit));
+const make=(tag,cls,txt)=>{const n=document.createElement(tag);n.className=cls||'';if(txt!==undefined)n.textContent=txt;return n};
+const ns='http://www.w3.org/2000/svg',uid='heat-'+Math.random().toString(36).slice(2),svg=document.createElementNS(ns,'svg');
+svg.setAttribute('viewBox','0 0 480 425');svg.setAttribute('aria-hidden','true');svg.style.cssText='display:block;width:100%;height:300px;transform-origin:center;user-select:none';
+const add=(parent,tag,attrs,txt)=>{const n=document.createElementNS(ns,tag);for(const [key,val] of Object.entries(attrs))n.setAttribute(key,val);if(txt!==undefined)n.textContent=txt;parent.append(n);return n};
+const xy=([x,y])=>[240+x*14.6,212+y*14.6],max=Math.max(1,...selection.map(p=>p.value)),zoneColors=['#6d4c9c','#2365a8','#008779','#c36b14','#b64c5b','#715e9f'];
+const names=['Manhattan vicinity','Bronx vicinity','Western Queens vicinity','Eastern Queens vicinity','Brooklyn vicinity','Staten Island vicinity'];
+const stage=make('div','map-stage');stage.style.cssText='overflow:hidden;border-radius:12px;background:#c8ddea;border:1px solid #a5bdcb;cursor:grab;touch-action:none;perspective:800px';stage.append(svg);
+const defs=add(svg,'defs',{}),clip=add(defs,'clipPath',{id:uid+'-land'});
+for(const poly of land){const shape=poly.map(q=>xy(q).join(',')).join(' ');add(clip,'polygon',{points:shape});add(svg,'polygon',{points:shape,fill:'#edf3ed',stroke:'#7897a4','stroke-width':1.2,'stroke-linejoin':'round'})}
+const heatLayer=add(svg,'g',{'clip-path':'url(#'+uid+'-land)'});
+const offsets=[[0,0],[-13,-8],[12,7],[4,-15],[-9,14],[19,-5],[-20,4],[7,20],[-17,-18],[18,17],[-3,8],[9,-3],[-6,-22],[23,2],[-24,-5],[2,25]];
+const legend=make('ul','nyc-legend');
+anchors.forEach((anchor,idx)=>{const label='Zone '+(idx+1),point=selection.find(item=>item.label===label),[x,y]=xy(anchor),value=point?point.value:0,strength=value/max,hue=180-168*strength,heat='hsl('+hue+' 75% 48%)',color=point?zoneColors[idx]:'#92a6b1';
+if(point){const gradient=add(defs,'radialGradient',{id:uid+'-'+idx});add(gradient,'stop',{offset:'0%','stop-color':heat,'stop-opacity':.70});add(gradient,'stop',{offset:'100%','stop-color':heat,'stop-opacity':0});add(heatLayer,'circle',{cx:x,cy:y,r:38,fill:'url(#'+uid+'-'+idx+')'});offsets.forEach(([dx,dy],n)=>add(heatLayer,'circle',{cx:x+dx,cy:y+dy,r:n%4===0?3.4:2.2,fill:heat,'fill-opacity':.72,stroke:'#fff','stroke-width':.5}))}
+add(svg,'circle',{cx:x,cy:y,r:11,fill:'#fff',stroke:color,'stroke-width':3});add(svg,'text',{x:x,y:y+4,'text-anchor':'middle','font-size':11,'font-weight':800,fill:'#173044'},String(idx+1));
+const positions=[[144,147],[341,65],[300,215],[398,180],[174,290],[27,352]],shortNames=['Manhattan','Bronx','W Queens','E Queens','Brooklyn','Staten Island'],[lx,ly]=positions[idx];
+add(svg,'text',{x:lx,y:ly,'font-size':18,'font-weight':700,fill:color,stroke:'#f8fbfc','stroke-width':3,'stroke-linejoin':'round','paint-order':'stroke'},shortNames[idx]);
+const li=make('li'),dot=make('span','chart-dot');dot.style.background=color;dot.setAttribute('aria-hidden','true');li.append(dot,make('span','',label+' · '+names[idx]),make('strong','',point?value.toLocaleString('en-US')+' requests':'Not selected'));legend.append(li)});
+const controls=make('div','map-controls');controls.style.cssText='display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:12px';
+const tiltLabel=make('label','','Tilt '),tilt=make('input');tilt.type='range';tilt.min=0;tilt.max=55;tilt.value=20;tilt.setAttribute('aria-label','Map tilt');
+const turnLabel=make('label','','Rotate '),turn=make('input');turn.type='range';turn.min=-45;turn.max=45;turn.value=-8;turn.setAttribute('aria-label','Map rotation');tiltLabel.append(tilt);turnLabel.append(turn);
+const reset=make('button','','Reset view');reset.type='button';controls.append(tiltLabel,turnLabel,reset);
+const update=()=>{svg.style.transform='perspective(800px) rotateX('+tilt.value+'deg) rotateZ('+turn.value+'deg)'};tilt.addEventListener('input',update);turn.addEventListener('input',update);reset.addEventListener('click',()=>{tilt.value=20;turn.value=-8;update()});update();
+let start=null;stage.addEventListener('pointerdown',event=>{start=[event.clientX,event.clientY,Number(turn.value),Number(tilt.value)];stage.setPointerCapture(event.pointerId);stage.style.cursor='grabbing'});
+stage.addEventListener('pointermove',event=>{if(!start)return;turn.value=Math.max(-45,Math.min(45,start[2]+(event.clientX-start[0])*.3));tilt.value=Math.max(0,Math.min(55,start[3]+(event.clientY-start[1])*.3));update()});
+const finish=()=>{start=null;stage.style.cursor='grab'};stage.addEventListener('pointerup',finish);stage.addEventListener('pointercancel',finish);
+const panXLabel=make('label','','Pan X '),panX=make('input'),panYLabel=make('label','','Pan Y '),panY=make('input');
+[panX,panY].forEach(control=>{control.type='range';control.min=-60;control.max=60;control.value=0});panX.setAttribute('aria-label','Pan map horizontally');panY.setAttribute('aria-label','Pan map vertically');panXLabel.append(panX);panYLabel.append(panY);controls.insertBefore(panXLabel,reset);controls.insertBefore(panYLabel,reset);
+const pan=()=>{svg.style.translate=panX.value+'px '+panY.value+'px'};panX.addEventListener('input',pan);panY.addEventListener('input',pan);reset.addEventListener('click',()=>{panX.value=0;panY.value=0;pan()});
+let panStart=null;stage.addEventListener('pointerdown',event=>{if(event.shiftKey){start=null;panStart=[event.clientX,event.clientY,Number(panX.value),Number(panY.value)]}});
+stage.addEventListener('pointermove',event=>{if(!panStart)return;panX.value=Math.max(-60,Math.min(60,panStart[2]+event.clientX-panStart[0]));panY.value=Math.max(-60,Math.min(60,panStart[3]+event.clientY-panStart[1]));pan()});stage.addEventListener('pointerup',()=>{panStart=null});stage.addEventListener('pointer cancel',()=>{panStart=null});
+const scale=make('div','map-credit');scale.style.cssText='height:8px;border-radius:8px;background:linear-gradient(to right,hsl(180 75% 48%),hsl(138 75% 48%),hsl(96 75% 48%),hsl(54 75% 48%),hsl(12 75% 48%))';
+const context=make('details','map-context'),summary=make('summary','','Explore the wider NYC region');context.append(summary);
+context.addEventListener('toggle',()=>{if(!context.open||context.querySelector('iframe'))return;const frame=make('iframe');frame.title='OpenStreetMap regional context';frame.loading='lazy';frame.src='https://www.openstreetmap.org/export/embed.html?bbox=-74.6%2C40.3%2C-73.3%2C41.0&layer=mapnik';frame.style.cssText='width:100%;height:220px;border:1px solid #a5bdcb;border-radius:8px;margin-top:8px';const source=make('a','','Map data © OpenStreetMap contributors');source.href='https://www.openstreetmap.org/copyright';source.target='_blank';source.rel='noopener noreferrer';context.append(frame,make('p','map-credit','Regional geography only; fictional demand points are not shown on this map.'),source)});
+container.append(make('p','plot-unit','Illustrative requests · New York City'),stage,make('p','map-credit','Drag to rotate and tilt; Shift-drag to pan. Or use the controls.'),controls,make('p','map-credit','Heat color: selected zone total, from 0 to '+(max===1&&!selection.length?0:max).toLocaleString('en-US')+' requests'),scale,make('p','map-credit','Dots and glow are illustrative distributions, not observed locations or individual requests. Colored rings distinguish fictional zones; place names are approximate vicinity references, not administrative boundaries.'),legend,make('p','map-credit',credit),context);
 }
 window.portfolioCity={land,anchors,rows,points,credit,renderMap};
 })();
