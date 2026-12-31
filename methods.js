@@ -172,6 +172,9 @@
 
   const views=[];
   function table(cols,records,caption){
+    const heat=cols[2]==='Requests'&&cols[3]==='Fulfilled'&&cols[4]==='Unfulfilled';
+    const ranges=heat?[3,4].map(col=>{const values=records.map(row=>row[col]).filter(Number.isFinite);return values.length?[Math.min(...values),Math.max(...values)]:[0,0]}):[];
+    if(heat)caption+=' · Fulfilled: blue; unfulfilled: orange. Darker = higher within each column for the selected rows.';
     const wrap=node('div','method-overflow');wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',caption);
     const t=node('table','method-table');t.append(node('caption','',caption));
     const h=node('thead'),hr=node('tr');cols.forEach(label=>{const th=node('th','',label);th.scope='col';hr.append(th)});h.append(hr);t.append(h);
@@ -179,6 +182,7 @@
       const label=typeof x==='number'?x.toLocaleString('en-US',{maximumFractionDigits:4}):String(x);
       const cell=node(i?'td':'th',typeof x==='number'?'numeric':'',label);
       if(!i)cell.scope='row';
+      if(heat&&(i===3||i===4)&&Number.isFinite(x)){const [min,max]=ranges[i-3],ratio=max===min?0.5:(x-min)/(max-min);cell.style.backgroundColor='hsl('+(i===3?'210 65%':'28 80%')+' '+(94-16*ratio)+'%)';}
       tr.append(cell);
     });b.append(tr)});t.append(b);wrap.append(t);return wrap;
   }
@@ -274,6 +278,7 @@
       buttons.forEach((b,i)=>b.querySelector('.method-step-preview').textContent=f.steps[i][1]+' · '+doc.steps[i][2]);
       label.textContent='Step '+(step+1)+' of '+doc.steps.length;
       title.textContent=s[0];value.textContent=s[1];rule.textContent=doc.steps[step][2];
+      if(key==='district'){const tones=['#eeedff','#e4f7f4','#fff0e5','#e8f6e9'],edges=['#7669ca','#248b85','#c76327','#43855c'];visual.style.background=tones[step];visual.style.borderColor=edges[step];buttons.forEach((button,index)=>{button.style.background=tones[index];button.style.borderColor=index===step?edges[index]:'#d8e1e9';});let sticker=visual.querySelector('.method-sticker');if(!sticker){sticker=node('div','method-sticker');sticker.setAttribute('aria-hidden','true');visual.insertBefore(sticker,trail);}sticker.style.cssText='background:#fff;border:2px solid '+edges[step]+';border-radius:16px;padding:12px;margin:12px 0;box-shadow:3px 4px 0 '+edges[step]+';color:#173554;';const summary=f.summary,requests=Number(summary.requests)||0,fulfilled=Number(summary.fulfilled)||0;if(step===0){sticker.innerHTML='<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="display:grid;grid-template-columns:repeat(6,12px);gap:4px">'+Array.from({length:24},()=>'<span style="width:12px;height:12px;border-radius:3px;background:#7669ca"></span>').join('')+'</div><b>4 cycles × 6 fictional zones<br>24 invented rows</b></div>';}if(step===1){sticker.innerHTML='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700"><span style="background:#d4f1ed;padding:6px 10px;border-radius:20px">Zone</span><span>∩</span><span style="background:#d4f1ed;padding:6px 10px;border-radius:20px">Cycle</span><span>→</span><span>'+parseInt(f.steps[1][1],10)+' rows selected</span></div>';}if(step===2){const share=requests?Math.max(0,Math.min(100,100*fulfilled/requests)):0;sticker.innerHTML=requests?'<div style="display:flex;height:20px;border-radius:10px;overflow:hidden;background:#d8e1e9"><span style="width:'+share+'%;background:#1b70cf"></span><span style="width:'+(100-share)+'%;background:#c76327"></span></div><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;font-weight:700"><span style="color:#145bb0">Fulfilled</span><span style="color:#a54c18">Unfulfilled</span></div>':'<b>No requests selected</b>';}if(step===3){sticker.innerHTML=requests?'<b style="font-size:1.05rem">'+fulfilled.toLocaleString()+' ÷ '+requests.toLocaleString()+' × 100</b><br><span>Weighted fulfillment rate</span>':'<b>No requests selected</b>';}}
       trail.replaceChildren(...f.steps.map(([name,x],i)=>{const li=node('li',i===step?'current':'');if(i===step)li.setAttribute('aria-current','step');li.append(node('span','',name),node('b','',x));return li}));
     }
     board.append(chapters,visual);story.append(board);method.append(story);
