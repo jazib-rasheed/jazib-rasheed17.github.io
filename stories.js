@@ -142,7 +142,7 @@
   outer.append(svg);return outer;
  }
  function portfolioChart(container,s,animated){
-  const points=s.points,unit=s.unit||'',type=s.chart,colors=['#2665b1','#d76b28','#74879d','#6c91bc','#a4511d','#b4c0cd'];
+  const points=s.points,unit=s.unit||'',type=s.chart,colors=container.closest('#store')?['#1d4e79','#78b0d4','#386e9b','#abc8df','#568bb7','#d0e4f2']:['#2665b1','#d76b28','#74879d','#6c91bc','#a4511d','#b4c0cd'];
   const fmtValue=v=>fmt(v)+(unit==='%'?'%':unit?' '+unit:'');
   const chart=el('div','portfolio-chart plot-'+type+(animated&&!mq.matches?' chart-enter':''));
   const legend=el('ul','chart-legend');
